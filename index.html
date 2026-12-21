@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXCUT INDIA - Video Editor</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b14;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:18px 16px;display:flex;
+ justify-content:space-between;align-items:center;
+ background:#111526;border-bottom:1px solid #282b42;
+}
+.logo{font-size:23px;font-weight:900;color:#a98aff}
+.logo span{color:#28d9ef}
+button{
+ border:0;border-radius:10px;padding:12px 16px;
+ background:#8055ee;color:white;font-weight:bold;
+ cursor:pointer;
+}
+main{padding:16px;max-width:700px;margin:auto}
+h2{font-size:19px}
+.subtitle{color:#9298ae;font-size:13px}
+.preview{
+ margin-top:20px;background:#171a29;
+ border:1px solid #30344b;border-radius:16px;
+ padding:12px;text-align:center;
+}
+video{
+ width:100%;max-height:350px;
+ background:#050505;border-radius:10px;
+}
+.empty{padding:65px 10px;color:#999}
+.controls{
+ display:flex;justify-content:center;
+ gap:10px;margin-top:12px;flex-wrap:wrap;
+}
+.panel{
+ margin-top:18px;background:#151827;
+ border:1px solid #30344b;border-radius:14px;padding:16px;
+}
+input[type=range]{width:100%;accent-color:#9a70ff}
+.tools{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:10px;margin-top:15px;
+}
+.tool{
+ background:#191d30;padding:17px 5px;
+ border:1px solid #333750;border-radius:12px;
+ text-align:center;font-size:13px;
+}
+.tool span{display:block;font-size:23px;margin-bottom:8px}
+.secondary{background:#242940}
+#status{color:#b5a3ff;font-size:13px;margin-top:12px}
+footer{text-align:center;color:#737b91;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">NEXCUT <span>INDIA</span></div>
+ <button onclick="document.getElementById('videoFile').click()">
+ + New Project
+ </button>
+</header>
+
+<main>
+ <h2>Professional Video Editor</h2>
+ <div class="subtitle">Create something amazing with NEXCUT INDIA</div>
+
+ <input type="file" id="videoFile" accept="video/*" hidden>
+
+ <section class="preview">
+  <video id="video" playsinline controls style="display:none"></video>
+  <div class="empty" id="empty">
+   <div style="font-size:45px">🎬</div>
+   <p>Your video preview appears here</p>
+   <button onclick="document.getElementById('videoFile').click()">
+    Import Video
+   </button>
+  </div>
+  <div class="controls">
+   <button onclick="playVideo()">▶ Play / Pause</button>
+   <button class="secondary" onclick="resetVideo()">↺ Reset</button>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>Timeline</h2>
+  <div class="subtitle" id="duration">No video selected</div>
+  <input type="range" id="timeline" min="0" max="100" value="0">
+  <div style="display:flex;justify-content:space-between;font-size:12px;color:#aaa">
+   <span id="current">00:00</span>
+   <span id="total">00:00</span>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>Editing Tools</h2>
+  <div class="tools">
+   <div class="tool"><span>✂️</span>Trim</div>
+   <div class="tool"><span>🎨</span>Filters</div>
+   <div class="tool"><span>🔊</span>Audio</div>
+   <div class="tool"><span>📝</span>Text</div>
+   <div class="tool"><span>✨</span>Effects</div>
+   <div class="tool"><span>🤖</span>AI Tools</div>
+  </div>
+  <p id="status">Import a video to get started.</p>
+ </section>
+</main>
+
+<footer>NEXCUT INDIA • Your Creativity, Your Studio</footer>
+
+<script>
+const video = document.getElementById("video");
+const fileInput = document.getElementById("videoFile");
+const timeline = document.getElementById("timeline");
+let videoURL = null;
+
+function formatTime(seconds){
+ if(!Number.isFinite(seconds)) return "00:00";
+ let m = Math.floor(seconds/60);
+ let s = Math.floor(seconds%60);
+ return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+fileInput.addEventListener("change", function(){
+ const file = this.files[0];
+ if(!file) return;
+ if(videoURL) URL.revokeObjectURL(videoURL);
+ videoURL = URL.createObjectURL(file);
+ video.src = videoURL;
+ video.style.display = "block";
+ document.getElementById("empty").style.display = "none";
+ document.getElementById("status").textContent =
+ "Loaded: " + file.name;
+});
+
+video.addEventListener("loadedmetadata", function(){
+ timeline.max = video.duration;
+ timeline.value = 0;
+ document.getElementById("total").textContent =
+ formatTime(video.duration);
+ document.getElementById("duration").textContent =
+ "Video duration: " + formatTime(video.duration);
+});
+
+video.addEventListener("timeupdate", function(){
+ timeline.value = video.currentTime;
+ document.getElementById("current").textContent =
+ formatTime(video.currentTime);
+});
+
+timeline.addEventListener("input", function(){
+ video.currentTime = Number(this.value);
+});
+
+function playVideo(){
+ if(!video.src){
+  document.getElementById("status").textContent =
+  "Please import a video first.";
+  return;
+ }
+ if(video.paused) video.play();
+ else video.pause();
+}
+
+function resetVideo(){
+ if(video.src){
+  video.pause();
+  video.currentTime = 0;
+ }
+}
+</script>
+</body>
+</html>
