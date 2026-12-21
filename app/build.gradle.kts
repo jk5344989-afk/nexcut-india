@@ -20,3 +20,19 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    val media3Version = "1.11.1"
+
+    // Video playback
+    implementation("androidx.media3:media3-exoplayer:$media3Version")
+
+    // Video player UI
+    implementation("androidx.media3:media3-ui:$media3Version")
+
+    // Video editing and MP4 export engine
+    implementation("androidx.media3:media3-transformer:$media3Version")
+
+    // Media file support
+    implementation("androidx.media3:media3-effect:$media3Version")
+}
